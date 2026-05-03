@@ -1,3 +1,13 @@
 spring:
   application:
     name: stock-guru
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        model: llama3.2
+
+logging:
+    level:
+        io.j0hnc0yne.ai.stock_guru: DEBUG
+        org.springframework.ai: DEBUG
