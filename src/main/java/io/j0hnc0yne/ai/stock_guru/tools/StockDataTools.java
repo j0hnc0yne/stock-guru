@@ -2,12 +2,17 @@ package io.j0hnc0yne.ai.stock_guru.tools;
 
 import io.j0hnc0yne.ai.stock_guru.client.TwelveDataClient;
 import io.j0hnc0yne.ai.stock_guru.retriever.WebNewsRetriever;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Component
 public class StockDataTools {
+
+    private static final Logger LOG = LoggerFactory.getLogger(StockDataTools.class);
 
     private final TwelveDataClient twelveDataClient;
     private final WebNewsRetriever webNewsRetriever;
@@ -21,7 +26,8 @@ public class StockDataTools {
     }
 
     @Tool(description = "Get the current stock quote for a given ticker symbol, including price, volume, change, and 52-week range")
-    public String getStockQuote(String ticker) {
+    public String getStockQuote(@ToolParam(description = "Stock Ticker") String ticker) {
+        LOG.debug("getStockQuote called with ticker={}", ticker);
         var quote = twelveDataClient.getQuote(ticker, apiKey);
         var range = quote.fiftyTwoWeek() != null ? quote.fiftyTwoWeek().range() : "N/A";
         return """
@@ -44,7 +50,8 @@ public class StockDataTools {
     }
 
     @Tool(description = "Get the average daily price for a stock between two dates. Dates must be in 'yyyy-MM-dd HH:mm:ss' format (e.g. '2026-04-01 00:00:00')")
-    public String getAverageDailyPrice(String ticker, String startDate, String endDate) {
+    public String getAverageDailyPrice(@ToolParam(description = "Stock Ticker") String ticker, @ToolParam(description = "Start Date") String startDate, @ToolParam(description = "End Date") String endDate) {
+        LOG.debug("getAverageDailyPrice called with ticker={}, startDate={}, endDate={}", ticker, startDate, endDate);
         var response = twelveDataClient.getAvgPrice(apiKey, ticker, "1day", "JSON", startDate, endDate);
         if (response.values() == null || response.values().isEmpty()) {
             return "No average price data available for " + ticker + " between " + startDate + " and " + endDate;
@@ -55,7 +62,8 @@ public class StockDataTools {
     }
 
     @Tool(description = "Search for recent news articles about a stock using its ticker symbol")
-    public String searchStockNews(String ticker) {
+    public String searchStockNews(@ToolParam(description = "Stock Ticker") String ticker) {
+        LOG.debug("searchStockNews called with ticker={}", ticker);
         var docs = webNewsRetriever.retrieve(ticker + " stock news");
         if (docs.isEmpty()) {
             return "No recent news found for " + ticker;

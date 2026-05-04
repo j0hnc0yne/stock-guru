@@ -2,7 +2,12 @@ $(document).ready(function () {
 
     function appendMessage(text, type) {
         const row = $('<div>').addClass('message-row ' + type);
-        const bubble = $('<div>').addClass('message-bubble').text(text);
+        const bubble = $('<div>').addClass('message-bubble');
+        if (type === 'received') {
+            bubble.html(text);
+        } else {
+            bubble.text(text);
+        }
 
         if (type === 'received') {
             const avatar = $('<span>').addClass('avatar').text('🤑');
